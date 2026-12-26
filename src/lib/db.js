@@ -8,11 +8,12 @@ export function isMongoConfigured() {
 }
 
 export async function connectDB() {
-  const uri = process.env.MONGODB_URI;
+  const rawUri = process.env.MONGODB_URI;
+  const uri = typeof rawUri === "string" ? rawUri.trim() : "";
 
-  if (!uri || !uri.trim()) {
+  if (!uri) {
     const err = new Error(
-      "MONGODB_URI is not configured. Add it to your .env.local file and restart the server."
+      "MONGODB_URI is not configured. Add it to your environment variables and redeploy."
     );
     err.code = "MONGO_NOT_CONFIGURED";
     throw err;
@@ -27,6 +28,8 @@ export async function connectDB() {
       .connect(uri, {
         bufferCommands: false,
         maxPoolSize: 10,
+        serverSelectionTimeoutMS: 8000,
+        socketTimeoutMS: 45000,
       })
       .then((mongooseInstance) => mongooseInstance)
       .catch((error) => {

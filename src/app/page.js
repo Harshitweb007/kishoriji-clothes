@@ -45,15 +45,18 @@ async function getHomeData() {
 
     return {
       dbReady: true,
+      dbErrorKind: null,
       categories: serializeDoc(categories),
       saleProducts: serializeDoc(saleProducts),
       winterProducts: serializeDoc(winterProducts),
       summerProducts: serializeDoc(summerProducts),
       featuredProducts: serializeDoc(featuredProducts),
     };
-  } catch {
+  } catch (error) {
+    console.error("HomePage getHomeData DB error:", error?.name, error?.code, error?.message);
     return {
       dbReady: false,
+      dbErrorKind: error?.code === "MONGO_NOT_CONFIGURED" ? "missing" : "connect",
       categories: [],
       saleProducts: [],
       winterProducts: [],
@@ -93,6 +96,7 @@ function SectionHeader({ title, subtitle, href, linkLabel = "View All", badge })
 export default async function HomePage() {
   const {
     dbReady,
+    dbErrorKind,
     categories,
     saleProducts,
     winterProducts,
@@ -150,8 +154,18 @@ export default async function HomePage() {
       {!dbReady && (
         <div className="mx-auto mt-4 max-w-7xl px-3 sm:px-6 lg:px-8">
           <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900 sm:text-sm">
-            Database is not connected yet. Set <code>MONGODB_URI</code> in{" "}
-            <code>.env.local</code> and run <code>npm run seed</code>.
+            {dbErrorKind === "missing" ? (
+              <>
+                Database is not configured yet. Add <code>MONGODB_URI</code> to
+                your environment variables and redeploy.
+              </>
+            ) : (
+              <>
+                Temporarily unable to connect to MongoDB. Check MongoDB Atlas{" "}
+                <strong>Network Access (allow 0.0.0.0/0)</strong> and open{" "}
+                <code>/api/health</code> for details.
+              </>
+            )}
           </div>
         </div>
       )}
