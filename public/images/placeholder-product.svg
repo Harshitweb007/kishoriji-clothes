@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" fill="none">
+  <rect width="600" height="800" fill="#f3f4f6"/>
+  <g stroke="#9ca3af" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" transform="translate(180 265)">
+    <path d="M68 20L18 58l28 52 34-18v138h80V92l34 18 28-52-50-38c-12 18-28 28-52 28s-40-10-52-28z"/>
+  </g>
+  <text x="300" y="555" text-anchor="middle" fill="#6b7280" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="22" font-weight="500">
+    Image unavailable
+  </text>
+</svg>

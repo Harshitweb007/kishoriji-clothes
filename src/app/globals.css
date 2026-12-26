@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: #faf5eb;
+  --color-surface: #fffdf9;
+  --color-foreground: #0d234a;
+  --color-muted: #586478;
+  --color-border: #e7dbc5;
+  --color-primary: #0d2a5c;
+  --color-primary-hover: #081c3f;
+  --color-accent: #b8892b;
+  --color-rose: #c25573;
+  --color-cream: #f4ebd8;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+  background-color: var(--color-background);
+  background-image:
+    radial-gradient(circle at 0% 0%, rgba(246, 231, 203, 0.55) 0%, transparent 45%),
+    radial-gradient(circle at 100% 15%, rgba(244, 214, 222, 0.3) 0%, transparent 40%),
+    radial-gradient(circle at 50% 100%, rgba(13, 42, 92, 0.04) 0%, transparent 45%);
+  background-attachment: fixed;
+  color: var(--color-foreground);
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+/* Smooth hidden scrollbars for mobile horizontal carousels */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Safe area padding helpers for notched phones */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.pb-safe-bar {
+  padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 1024px) {
+  .pb-safe-bar {
+    padding-bottom: 0;
+  }
+}
