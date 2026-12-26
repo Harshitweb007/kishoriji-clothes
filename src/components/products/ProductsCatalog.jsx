@@ -6,6 +6,7 @@ import { SlidersHorizontal, X, SearchX, ArrowUpDown, Tag } from "lucide-react";
 import { PRICE_RANGES, PRODUCT_SIZES } from "@/lib/constants";
 import ProductCard from "@/components/products/ProductCard";
 import ProductSkeleton from "@/components/products/ProductSkeleton";
+import Pagination from "@/components/ui/Pagination";
 
 const SORT_OPTIONS = [
   { value: "newest", label: "Newest" },
@@ -454,29 +455,17 @@ export default function ProductsCatalog() {
                   ))}
                 </div>
 
-                {pagination.totalPages > 1 && (
-                  <div className="mt-8 flex items-center justify-center gap-3">
-                    <button
-                      type="button"
-                      disabled={page <= 1}
-                      onClick={() => updateParams({ page: page - 1 })}
-                      className="min-h-11 rounded-full border border-border bg-white px-5 text-sm font-medium text-foreground disabled:opacity-40"
-                    >
-                      Previous
-                    </button>
-                    <span className="text-xs font-medium text-muted sm:text-sm">
-                      {pagination.page} / {pagination.totalPages}
-                    </span>
-                    <button
-                      type="button"
-                      disabled={page >= pagination.totalPages}
-                      onClick={() => updateParams({ page: page + 1 })}
-                      className="min-h-11 rounded-full border border-border bg-white px-5 text-sm font-medium text-foreground disabled:opacity-40"
-                    >
-                      Next
-                    </button>
-                  </div>
-                )}
+                <Pagination
+                  page={pagination.page}
+                  totalItems={pagination.total}
+                  pageSize={12}
+                  itemLabel="products"
+                  onPageChange={(nextPage) => {
+                    updateParams({ page: nextPage });
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                  className="mt-8"
+                />
               </>
             )}
           </div>

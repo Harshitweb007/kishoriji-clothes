@@ -56,7 +56,7 @@ export async function GET() {
       ]),
       Order.find()
         .sort({ createdAt: -1 })
-        .limit(6)
+        .limit(30)
         .populate("user", "name email phone")
         .populate("trackingHistory.updatedBy", "name email role")
         .lean(),
@@ -103,7 +103,7 @@ export async function GET() {
         totalQueries,
         newQueriesCount,
       },
-      lowStockProducts: lowStockProducts.slice(0, 6),
+      lowStockProducts: lowStockProducts.slice(0, 30),
       recentOrders: recentOrders.map(serializeOrder),
     });
   } catch (error) {

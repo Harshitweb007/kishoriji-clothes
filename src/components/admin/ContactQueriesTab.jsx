@@ -14,6 +14,9 @@ import {
 } from "lucide-react";
 import { CONTACT_STATUSES } from "@/lib/constants";
 import { useToast } from "@/context/ToastContext";
+import Pagination from "@/components/ui/Pagination";
+
+const QUERIES_PER_PAGE = 10;
 
 const STATUS_BADGE = {
   New: "bg-red-50 text-red-700 border-red-200",
@@ -37,11 +40,19 @@ export default function ContactQueriesTab({ onCountsChange }) {
   const [statusFilter, setStatusFilter] = useState("all");
   const [sortOrder, setSortOrder] = useState("newest");
   const [activeQuery, setActiveQuery] = useState(null);
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
-    const t = setTimeout(() => setDebouncedSearch(search.trim()), 250);
+    const t = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+      setPage(1);
+    }, 250);
     return () => clearTimeout(t);
   }, [search]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [statusFilter, sortOrder]);
 
   const fetchQueries = useCallback(async () => {
     setLoading(true);
@@ -201,7 +212,9 @@ export default function ContactQueriesTab({ onCountsChange }) {
         <>
           {/* Mobile Cards */}
           <div className="space-y-3 md:hidden">
-            {queries.map((q) => {
+            {queries
+              .slice((page - 1) * QUERIES_PER_PAGE, page * QUERIES_PER_PAGE)
+              .map((q) => {
               const st = q.status || "New";
               return (
                 <div
@@ -297,7 +310,9 @@ export default function ContactQueriesTab({ onCountsChange }) {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
-                  {queries.map((q) => {
+                  {queries
+                    .slice((page - 1) * QUERIES_PER_PAGE, page * QUERIES_PER_PAGE)
+                    .map((q) => {
                     const st = q.status || "New";
                     return (
                       <tr key={q._id} className="hover:bg-neutral-50/70">
@@ -363,6 +378,14 @@ export default function ContactQueriesTab({ onCountsChange }) {
               </table>
             </div>
           </div>
+
+          <Pagination
+            page={page}
+            totalItems={queries.length}
+            pageSize={QUERIES_PER_PAGE}
+            itemLabel="queries"
+            onPageChange={setPage}
+          />
         </>
       )}
 

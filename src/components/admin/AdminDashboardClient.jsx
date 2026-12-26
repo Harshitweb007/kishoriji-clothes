@@ -38,6 +38,13 @@ import ProductFormModal from "@/components/admin/ProductFormModal";
 import ContactQueriesTab from "@/components/admin/ContactQueriesTab";
 import OrderDetailModal from "@/components/admin/OrderDetailModal";
 import OrderStatusBadge from "@/components/orders/OrderStatusBadge";
+import Pagination from "@/components/ui/Pagination";
+
+const OVERVIEW_PAGE_SIZE = 5;
+const PRODUCTS_PAGE_SIZE = 8;
+const CATEGORIES_PAGE_SIZE = 8;
+const ORDERS_PAGE_SIZE = 10;
+const CUSTOMERS_PAGE_SIZE = 10;
 
 const TABS = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
@@ -90,12 +97,27 @@ export default function AdminDashboardClient({ adminName }) {
   const [editingCategoryId, setEditingCategoryId] = useState(null);
   const [savingCategory, setSavingCategory] = useState(false);
 
+  const [recentOrdersPage, setRecentOrdersPage] = useState(1);
+  const [lowStockPage, setLowStockPage] = useState(1);
+  const [productsPage, setProductsPage] = useState(1);
+  const [categoriesPage, setCategoriesPage] = useState(1);
+  const [ordersPage, setOrdersPage] = useState(1);
+  const [customersPage, setCustomersPage] = useState(1);
+
+  useEffect(() => {
+    setProductsPage(1);
+  }, [saleFilter]);
+
+  useEffect(() => {
+    setOrdersPage(1);
+  }, [orderSearch, orderStatusFilter]);
+
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
       const [ovRes, prRes, catRes, ordRes, cusRes] = await Promise.all([
         fetch("/api/admin/overview", { cache: "no-store" }),
-        fetch("/api/products?limit=48", { cache: "no-store" }),
+        fetch("/api/products?limit=200", { cache: "no-store" }),
         fetch("/api/categories", { cache: "no-store" }),
         fetch("/api/orders?all=true", { cache: "no-store" }),
         fetch("/api/admin/customers", { cache: "no-store" }),
@@ -411,8 +433,14 @@ export default function AdminDashboardClient({ adminName }) {
                   {overview.recentOrders.length === 0 ? (
                     <p className="mt-3 text-sm text-muted">No orders placed yet.</p>
                   ) : (
+                    <>
                     <ul className="mt-3 divide-y divide-border">
-                      {overview.recentOrders.map((order) => (
+                      {overview.recentOrders
+                        .slice(
+                          (recentOrdersPage - 1) * OVERVIEW_PAGE_SIZE,
+                          recentOrdersPage * OVERVIEW_PAGE_SIZE
+                        )
+                        .map((order) => (
                         <li key={order._id}>
                           <button
                             type="button"
@@ -438,6 +466,15 @@ export default function AdminDashboardClient({ adminName }) {
                         </li>
                       ))}
                     </ul>
+                    <Pagination
+                      page={recentOrdersPage}
+                      totalItems={overview.recentOrders.length}
+                      pageSize={OVERVIEW_PAGE_SIZE}
+                      itemLabel="orders"
+                      compact
+                      onPageChange={setRecentOrdersPage}
+                    />
+                    </>
                   )}
                 </section>
 
@@ -451,8 +488,14 @@ export default function AdminDashboardClient({ adminName }) {
                       All products have healthy stock levels.
                     </p>
                   ) : (
+                    <>
                     <ul className="mt-3 divide-y divide-border">
-                      {overview.lowStockProducts.map((p) => (
+                      {overview.lowStockProducts
+                        .slice(
+                          (lowStockPage - 1) * OVERVIEW_PAGE_SIZE,
+                          lowStockPage * OVERVIEW_PAGE_SIZE
+                        )
+                        .map((p) => (
                         <li
                           key={p._id}
                           className="flex items-center justify-between gap-3 py-3 text-sm"
@@ -464,6 +507,15 @@ export default function AdminDashboardClient({ adminName }) {
                         </li>
                       ))}
                     </ul>
+                    <Pagination
+                      page={lowStockPage}
+                      totalItems={overview.lowStockProducts.length}
+                      pageSize={OVERVIEW_PAGE_SIZE}
+                      itemLabel="products"
+                      compact
+                      onPageChange={setLowStockPage}
+                    />
+                    </>
                   )}
                 </section>
               </div>
@@ -513,7 +565,12 @@ export default function AdminDashboardClient({ adminName }) {
 
               {/* Mobile Cards */}
               <div className="space-y-3 md:hidden">
-                {filteredProducts.map((p) => {
+                {filteredProducts
+                  .slice(
+                    (productsPage - 1) * PRODUCTS_PAGE_SIZE,
+                    productsPage * PRODUCTS_PAGE_SIZE
+                  )
+                  .map((p) => {
                   const status = getSaleStatus(p);
                   const badge = SALE_BADGE_MAP[status];
                   const summary = getProductPriceSummary(p);
@@ -628,7 +685,12 @@ export default function AdminDashboardClient({ adminName }) {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
-                    {filteredProducts.map((p) => {
+                    {filteredProducts
+                      .slice(
+                        (productsPage - 1) * PRODUCTS_PAGE_SIZE,
+                        productsPage * PRODUCTS_PAGE_SIZE
+                      )
+                      .map((p) => {
                       const status = getSaleStatus(p);
                       const badge = SALE_BADGE_MAP[status];
                       const summary = getProductPriceSummary(p);
@@ -749,6 +811,14 @@ export default function AdminDashboardClient({ adminName }) {
                   </tbody>
                 </table>
               </div>
+
+              <Pagination
+                page={productsPage}
+                totalItems={filteredProducts.length}
+                pageSize={PRODUCTS_PAGE_SIZE}
+                itemLabel="products"
+                onPageChange={setProductsPage}
+              />
             </div>
           )}
 
@@ -862,7 +932,12 @@ export default function AdminDashboardClient({ adminName }) {
                   Existing Categories ({categories.length})
                 </h2>
                 <ul className="mt-3 divide-y divide-border">
-                  {categories.map((cat) => (
+                  {categories
+                    .slice(
+                      (categoriesPage - 1) * CATEGORIES_PAGE_SIZE,
+                      categoriesPage * CATEGORIES_PAGE_SIZE
+                    )
+                    .map((cat) => (
                     <li
                       key={cat._id}
                       className="flex items-center justify-between gap-3 py-3"
@@ -918,6 +993,13 @@ export default function AdminDashboardClient({ adminName }) {
                     </li>
                   ))}
                 </ul>
+                <Pagination
+                  page={categoriesPage}
+                  totalItems={categories.length}
+                  pageSize={CATEGORIES_PAGE_SIZE}
+                  itemLabel="categories"
+                  onPageChange={setCategoriesPage}
+                />
               </div>
             </div>
           )}
@@ -981,7 +1063,12 @@ export default function AdminDashboardClient({ adminName }) {
                       : "No orders match your search or filter."}
                   </div>
                 ) : (
-                  filteredOrders.map((order) => {
+                  filteredOrders
+                    .slice(
+                      (ordersPage - 1) * ORDERS_PAGE_SIZE,
+                      ordersPage * ORDERS_PAGE_SIZE
+                    )
+                    .map((order) => {
                     const estText = formatDeliveryDate(order.estimatedDeliveryDate);
                     const delText = formatDeliveryDate(order.deliveredAt);
                     const status = normalizeOrderStatus(order.orderStatus);
@@ -1062,7 +1149,12 @@ export default function AdminDashboardClient({ adminName }) {
                         </td>
                       </tr>
                     ) : (
-                      filteredOrders.map((order) => {
+                      filteredOrders
+                        .slice(
+                          (ordersPage - 1) * ORDERS_PAGE_SIZE,
+                          ordersPage * ORDERS_PAGE_SIZE
+                        )
+                        .map((order) => {
                         const status = normalizeOrderStatus(order.orderStatus);
                         const estText = formatDeliveryDate(order.estimatedDeliveryDate);
                         const delText = formatDeliveryDate(order.deliveredAt);
@@ -1122,6 +1214,14 @@ export default function AdminDashboardClient({ adminName }) {
                   </tbody>
                 </table>
               </div>
+
+              <Pagination
+                page={ordersPage}
+                totalItems={filteredOrders.length}
+                pageSize={ORDERS_PAGE_SIZE}
+                itemLabel="orders"
+                onPageChange={setOrdersPage}
+              />
             </div>
           )}
 
@@ -1153,7 +1253,12 @@ export default function AdminDashboardClient({ adminName }) {
           {activeTab === "customers" && (
             <>
               <div className="space-y-3 md:hidden">
-                {customers.map((c) => (
+                {customers
+                  .slice(
+                    (customersPage - 1) * CUSTOMERS_PAGE_SIZE,
+                    customersPage * CUSTOMERS_PAGE_SIZE
+                  )
+                  .map((c) => (
                   <div
                     key={c._id}
                     className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-white p-4"
@@ -1184,7 +1289,12 @@ export default function AdminDashboardClient({ adminName }) {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
-                    {customers.map((c) => (
+                    {customers
+                      .slice(
+                        (customersPage - 1) * CUSTOMERS_PAGE_SIZE,
+                        customersPage * CUSTOMERS_PAGE_SIZE
+                      )
+                      .map((c) => (
                       <tr key={c._id} className="hover:bg-neutral-50/70">
                         <td className="px-4 py-3 font-medium text-foreground">{c.name}</td>
                         <td className="px-4 py-3 text-muted">{c.email}</td>
@@ -1208,6 +1318,14 @@ export default function AdminDashboardClient({ adminName }) {
                   </tbody>
                 </table>
               </div>
+
+              <Pagination
+                page={customersPage}
+                totalItems={customers.length}
+                pageSize={CUSTOMERS_PAGE_SIZE}
+                itemLabel="customers"
+                onPageChange={setCustomersPage}
+              />
             </>
           )}
         </div>

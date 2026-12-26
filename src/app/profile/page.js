@@ -18,6 +18,9 @@ import { formatPrice } from "@/lib/format";
 import { formatDeliveryDate, normalizeOrderStatus } from "@/lib/order-tracking";
 import OrderStatusBadge from "@/components/orders/OrderStatusBadge";
 import ProductImage from "@/components/ui/ProductImage";
+import Pagination from "@/components/ui/Pagination";
+
+const ORDERS_PER_PAGE = 6;
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -26,6 +29,7 @@ export default function ProfilePage() {
 
   const [orders, setOrders] = useState([]);
   const [ordersLoading, setOrdersLoading] = useState(true);
+  const [ordersPage, setOrdersPage] = useState(1);
 
   useEffect(() => {
     if (authLoading) return;
@@ -126,8 +130,11 @@ export default function ProfilePage() {
             </Link>
           </div>
         ) : (
+          <>
           <div className="mt-4 space-y-3.5">
-            {orders.map((order) => {
+            {orders
+              .slice((ordersPage - 1) * ORDERS_PER_PAGE, ordersPage * ORDERS_PER_PAGE)
+              .map((order) => {
               const status = normalizeOrderStatus(order.orderStatus);
               const firstItems = (order.items || []).slice(0, 3);
               const extraCount = Math.max(0, (order.items?.length || 0) - firstItems.length);
@@ -222,6 +229,17 @@ export default function ProfilePage() {
               );
             })}
           </div>
+          <Pagination
+            page={ordersPage}
+            totalItems={orders.length}
+            pageSize={ORDERS_PER_PAGE}
+            itemLabel="orders"
+            onPageChange={(nextPage) => {
+              setOrdersPage(nextPage);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          />
+          </>
         )}
       </section>
     </main>
