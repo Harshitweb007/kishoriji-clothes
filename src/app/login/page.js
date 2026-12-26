@@ -129,19 +129,6 @@ function LoginForm() {
             Create an account
           </Link>
         </p>
-
-        {/* Helpful local testing accounts */}
-        <div className="mt-6 rounded-xl border border-border bg-neutral-50 p-3.5 text-xs text-muted">
-          <p className="font-semibold text-foreground">Seeded test accounts</p>
-          <p className="mt-1">
-            Customer: <code>customer@kalaandthread.example</code> /{" "}
-            <code>User@12345</code>
-          </p>
-          <p className="mt-0.5">
-            Admin: <code>admin@kalaandthread.example</code> /{" "}
-            <code>Admin@12345</code>
-          </p>
-        </div>
       </div>
     </div>
   );
