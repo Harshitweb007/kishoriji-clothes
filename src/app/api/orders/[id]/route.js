@@ -11,6 +11,7 @@ import {
 } from "@/lib/order-tracking";
 import Order from "@/models/Order";
 import Product from "@/models/Product";
+import "@/models/User";
 
 function isTransactionUnsupportedError(error) {
   const msg = String(error?.message || "");

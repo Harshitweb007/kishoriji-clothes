@@ -5,6 +5,7 @@ import { checkoutSchema } from "@/lib/validators";
 import { createVerifiedOrder } from "@/lib/order-creation";
 import { serializeOrder } from "@/lib/order-tracking";
 import Order from "@/models/Order";
+import "@/models/User";
 
 export async function GET(request) {
   try {

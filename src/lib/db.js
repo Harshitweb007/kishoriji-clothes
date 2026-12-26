@@ -68,6 +68,12 @@ export function getDbErrorResponse(error) {
       message: "Invalid identifier format.",
     };
   }
+  if (error?.name === "MissingSchemaError") {
+    return {
+      status: 500,
+      message: "Server schema initialization error. Please try again.",
+    };
+  }
   return {
     status: 503,
     message:
