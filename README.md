@@ -25,10 +25,7 @@ npm run dev -- -H 0.0.0.0
 
 ## Seeded Test Accounts
 
-| Role | Email | Password |
-| :--- | :--- | :--- |
-| **Customer** | `customer@kalaandthread.example` | `User@12345` |
-| **Admin** | `admin@kalaandthread.example` | `Admin@12345` |
+
 
 ## Minimal 4-Section Navigation
 
